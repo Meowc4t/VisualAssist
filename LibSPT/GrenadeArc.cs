@@ -47,6 +47,7 @@ public class GrenadeArc : MonoBehaviour
         // Set the width
         _line.startWidth = Plugin.GrenadeArcStartGirth.Value;
         _line.endWidth = Plugin.GrenadeArcEndGirth.Value;
+        _line.enabled = false;
 
         _sphere = GameObject.CreatePrimitive(PrimitiveType.Sphere);
         _sphere.transform.localScale = Vector3.one * Plugin.GrenadeArcKnobSize.Value;
@@ -56,7 +57,9 @@ public class GrenadeArc : MonoBehaviour
         {
             color = Plugin.GrenadeArcKnobColor.Value
         };
+        _sphereRenderer.enabled = false;
 
+        Plugin.GrenadeArcEnabled.SettingChanged += UpdateSettings;
         Plugin.GrenadeArcStartColor.SettingChanged += UpdateSettings;
         Plugin.GrenadeArcEndColor.SettingChanged += UpdateSettings;
         Plugin.GrenadeArcKnobColor.SettingChanged += UpdateSettings;
@@ -75,6 +78,7 @@ public class GrenadeArc : MonoBehaviour
 
     public void OnDestroy()
     {
+        Plugin.GrenadeArcEnabled.SettingChanged -= UpdateSettings;
         Plugin.GrenadeArcStartColor.SettingChanged -= UpdateSettings;
         Plugin.GrenadeArcEndColor.SettingChanged -= UpdateSettings;
         Plugin.GrenadeArcKnobColor.SettingChanged -= UpdateSettings;
@@ -83,6 +87,12 @@ public class GrenadeArc : MonoBehaviour
         Plugin.GrenadeArcEndGirth.SettingChanged -= UpdateSettings;
         
         Plugin.Log.LogInfo("Unsubscribed GrenadeArc from config notifications");
+
+        if (_sphere != null)
+        {
+            Object.Destroy(_sphere);
+            _sphere = null;
+        }
     }
 
     public void LateUpdate()
@@ -192,6 +202,11 @@ public class GrenadeArc : MonoBehaviour
 
         _sphere.transform.localScale = Vector3.one * Plugin.GrenadeArcKnobSize.Value;
         _sphereRenderer.material.color = Plugin.GrenadeArcKnobColor.Value;
+
+        var enabled = Plugin.GrenadeArcEnabled.Value;
+
+        _line.enabled = enabled;
+        _sphereRenderer.enabled = false;
     }
 
     private static bool GetBallisticArcWithLinearDrag(
