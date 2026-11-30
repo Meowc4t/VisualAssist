@@ -90,7 +90,7 @@ public class GrenadeArc : MonoBehaviour
 
         if (_sphere != null)
         {
-            Object.Destroy(_sphere);
+            Destroy(_sphere);
             _sphere = null;
         }
     }
@@ -98,7 +98,11 @@ public class GrenadeArc : MonoBehaviour
     public void LateUpdate()
     {
         if (localPlayer == null || !localPlayer.HealthController.IsAlive || !Plugin.GrenadeArcEnabled.Value)
+        {
+            if (_line != null) _line.enabled = false;
+            if (_sphereRenderer != null) _sphereRenderer.enabled = false;
             return;
+        }
 
         _playerVelocity = Vector3.Lerp(localPlayer.Velocity, _playerVelocity, 0.9f);
 
@@ -203,9 +207,7 @@ public class GrenadeArc : MonoBehaviour
         _sphere.transform.localScale = Vector3.one * Plugin.GrenadeArcKnobSize.Value;
         _sphereRenderer.material.color = Plugin.GrenadeArcKnobColor.Value;
 
-        var enabled = Plugin.GrenadeArcEnabled.Value;
-
-        _line.enabled = enabled;
+        _line.enabled = false;
         _sphereRenderer.enabled = false;
     }
 
